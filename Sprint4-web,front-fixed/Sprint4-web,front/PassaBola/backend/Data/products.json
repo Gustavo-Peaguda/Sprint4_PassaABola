@@ -1,0 +1,25 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Camisa oficial",
+      "price": "R$ 129,90",
+      "img": "/src/assets/camisa.webp",
+      "desc": "Camisa oficial do Passa a Bola."
+    },
+    {
+      "id": 2,
+      "title": "Bola oficial",
+      "price": "R$ 89,90",
+      "img": "/src/assets/bola.webp",
+      "desc": "Bola de alta performance."
+    },
+    {
+      "id": 3,
+      "title": "Squeeze esportivo",
+      "price": "R$ 59,90",
+      "img": "/src/assets/squeeze.png",
+      "desc": "Squeeze resistente e prático."
+    }
+  ]
+}

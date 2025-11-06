@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "PassaBola/backend/server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "PassaBola/frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "PassaBola/frontend/dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "PassaBola/backend/server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "PassaBola/frontend/dist/$1"
+    }
+  ]
+}

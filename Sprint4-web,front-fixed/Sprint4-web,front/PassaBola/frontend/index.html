@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Copa Passa a Bola</title>
+  
+    <style>
+      
+      
+    </style>
+
+  
+ 
+
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  
+    <script>
+      // ===== Mobile Hamburger (no new files) =====
+      (function(){ 
+        if (typeof window === 'undefined') return;
+        const mql = window.matchMedia('(max-width: 768px)');
+        const PB_MENU_ITEMS = [["Início", "/"], ["Copa Passa a Bola", "/copa"], ["Encontro Semanal", "/encontro-semanal"], ["Meus Jogos", "/meus-jogos"], ["Times", "/times"], ["Chaveamento", "/chaveamento"], ["Infos", "/infos"], ["Contato", "/contato"], ["Cadastrar-se", "/cadastro"], ["Login", "/login"]];
+        function ensureMenu() {
+          if (!mql.matches) return;
+          if (document.getElementById('pb-hamburger-btn')) return;
+
+          const btn = document.createElement('div');
+          btn.id = 'pb-hamburger-btn';
+          btn.innerHTML = '<span class="bar"></span><span class="bar"></span><span class="bar"></span>';
+
+          const menu = document.createElement('nav');
+          menu.id = 'pb-hamburger-menu';
+          PB_MENU_ITEMS.forEach(([label, path]) => {
+            const a = document.createElement('a');
+            a.textContent = label;
+            a.href = path;
+            a.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              try {
+                // SPA navigation sem recarregar
+                history.pushState({}, '', path);
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              } catch(e) {
+                // fallback
+                location.assign(path);
+              }
+              closeMenu();
+            });
+            menu.appendChild(a);
+          });
+
+          const backdrop = document.createElement('div');
+          backdrop.id = 'pb-hamburger-backdrop';
+
+          function openMenu(){ 
+            menu.classList.add('open'); 
+            backdrop.classList.add('show'); 
+          }
+          function closeMenu(){ 
+            menu.classList.remove('open'); 
+            backdrop.classList.remove('show'); 
+          }
+
+          btn.addEventListener('click', () => menu.classList.contains('open') ? closeMenu() : openMenu());
+          backdrop.addEventListener('click', closeMenu);
+
+          document.body.appendChild(btn);
+          document.body.appendChild(menu);
+          document.body.appendChild(backdrop);
+        }
+
+        window.addEventListener('DOMContentLoaded', ensureMenu);
+        window.addEventListener('resize', () => {
+          const btn = document.getElementById('pb-hamburger-btn');
+          if (!window.matchMedia('(max-width: 768px)').matches && btn) {
+            // Remove tudo quando voltar ao desktop
+            document.getElementById('pb-hamburger-btn')?.remove();
+            document.getElementById('pb-hamburger-menu')?.remove();
+            document.getElementById('pb-hamburger-backdrop')?.remove();
+          } else {
+            ensureMenu();
+          }
+        });
+      })();
+    </script>
+
+  
+    <script>
+      // ===== Shim para /api/register: salva usuário temporariamente no localStorage =====
+      (function(){
+        const LS_USERS_KEY = 'pb_users';
+        function safeParse(json, fallback){ try{return JSON.parse(json)}catch{return fallback}}
+        function getUsers(){ return safeParse(localStorage.getItem(LS_USERS_KEY), []) }
+        function setUsers(users){ localStorage.setItem(LS_USERS_KEY, JSON.stringify(users)) }
+
+        const originalFetch = window.fetch;
+        window.fetch = async function(input, init){
+          try {
+            const url = typeof input === 'string' ? input : (input && input.url);
+            if (url && url.endsWith('/api/register') && init && (init.method || 'GET').toUpperCase() === 'POST') {
+              const bodyText = typeof init.body === 'string' ? init.body : await (async () => {
+                if (init.body && typeof init.body.getReader === 'function') {
+                  const reader = init.body.getReader();
+                  const chunks = [];
+                  while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(...value);
+                  }
+                  return new TextDecoder().decode(new Uint8Array(chunks));
+                }
+                return '';
+              })();
+              const payload = safeParse(bodyText, {});
+              const { nome, email, senha } = payload;
+              if (!nome || !email || !senha) {
+                return new Response(JSON.stringify({ ok:false, message:'Preencha nome, e-mail e senha.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+              }
+              const users = getUsers();
+              if (users.find(u => (u.email||'').toLowerCase() === String(email).toLowerCase())) {
+                return new Response(JSON.stringify({ ok:false, message:'Já existe uma conta com este e-mail.' }), { status: 409, headers: { 'Content-Type': 'application/json' } });
+              }
+              users.push({ nome, email, senha });
+              setUsers(users);
+              return new Response(JSON.stringify({ ok:true, message:'Cadastro realizado com sucesso (temporário).', user:{ nome, email } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }
+          } catch(e) {
+            // se algo falhar, cai no fetch original
+          }
+          return originalFetch.apply(this, arguments);
+        }
+      })();
+    </script>
+
+  
+    <script>
+      (function(){
+        if (typeof window === 'undefined') return;
+        var btn = document.createElement('div');
+        btn.id = 'pb-hamburger-btn';
+        btn.innerHTML = '<span class="bar"></span><span class="bar"></span><span class="bar"></span>';
+        var menu = document.createElement('nav');
+        menu.id = 'pb-hamburger-menu';
+        var items = [['Início','/'], ['Contato','/contato'], ['Cadastrar-se','/cadastro'], ['Login','/login']];
+        items.forEach(function(it){
+          var a = document.createElement('a');
+          a.textContent = it[0];
+          a.href = it[1];
+          menu.appendChild(a);
+        });
+        var backdrop = document.createElement('div');
+        backdrop.id = 'pb-hamburger-backdrop';
+        document.body.appendChild(btn);
+        document.body.appendChild(menu);
+        document.body.appendChild(backdrop);
+        function open(){ document.documentElement.classList.add('pb-menu-open'); }
+        function close(){ document.documentElement.classList.remove('pb-menu-open'); }
+        btn.addEventListener('click', open);
+        backdrop.addEventListener('click', close);
+        menu.addEventListener('click', function(e){ if(e.target.tagName==='A') close(); });
+      })();
+    </script>
+
+</body>
+</html>

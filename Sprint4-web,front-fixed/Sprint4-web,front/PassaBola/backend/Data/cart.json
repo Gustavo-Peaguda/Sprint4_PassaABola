@@ -1,0 +1,25 @@
+{
+  "cart": [
+    {
+      "id": "1762343726563-905654",
+      "productId": 2,
+      "title": "Bola oficial",
+      "img": "/src/assets/bola.webp",
+      "desc": "Bola de alta performance.",
+      "price": "R$ 89,90",
+      "quantity": 2,
+      "createdAt": 1762343726563,
+      "updatedAt": 1762343745943
+    },
+    {
+      "id": "1762343747551-106866",
+      "productId": 3,
+      "title": "Squeeze esportivo",
+      "img": "/src/assets/squeeze.png",
+      "desc": "Squeeze resistente e prático.",
+      "price": "R$ 59,90",
+      "quantity": 1,
+      "createdAt": 1762343747551
+    }
+  ]
+}
